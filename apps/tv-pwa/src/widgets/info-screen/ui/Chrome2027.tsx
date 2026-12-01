@@ -1,6 +1,6 @@
 import { Box, Image } from '@mantine/core';
 
-export const Chrome2027 = () => {
+export const Chrome2027 : React.FC= () => {
   return (
     <Box
       style={{
