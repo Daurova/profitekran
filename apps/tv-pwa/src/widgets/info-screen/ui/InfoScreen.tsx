@@ -1,6 +1,7 @@
 import { Box, Text, Stack, Title } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 import QRCode from 'react-qr-code';
+import { Chrome2027 } from './Chrome2027';
 
 export const InfoScreen = ({ schedule }: { schedule: any[] }) => {
   const [time, setTime] = useState(new Date());
@@ -79,6 +80,8 @@ export const InfoScreen = ({ schedule }: { schedule: any[] }) => {
               style={{ height: "auto", maxWidth: "100%", width: "100%", backgroundColor: 'white', padding: '10px', borderRadius: '8px' }} 
             />
           )}
+                <Chrome2027></Chrome2027>
+
           <Text c="white" fw={700} size="xl" ta="center" mt="md">
             {currentText || 'Записаться'}
           </Text>
