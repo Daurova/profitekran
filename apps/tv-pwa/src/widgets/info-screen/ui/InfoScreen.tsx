@@ -60,8 +60,8 @@ export const InfoScreen = ({ schedule }: { schedule: any[] }) => {
     <Box 
       w="100vw" 
       h="100vh" 
-      bg="black" 
-      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'white' }}
+      bg="white" 
+      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'black' }}
     >
       <Stack align="center" gap="xl">
         <Title order={1} size={120} fw={700} style={{ fontFamily: 'Raleway, sans-serif', letterSpacing: '-2px' }}>
@@ -71,15 +71,15 @@ export const InfoScreen = ({ schedule }: { schedule: any[] }) => {
           {dateString}
         </Text>
         
-        <Box mt="xl" p="xl" bg="white" style={{ borderRadius: 16 }}>
+        <Box mt="xl" p="xl" bg="black" style={{ borderRadius: 16 }}>
           {currentQr && (
             <QRCode 
               value={currentQr} 
               size={200} 
-              style={{ height: "auto", maxWidth: "100%", width: "100%" }} 
+              style={{ height: "auto", maxWidth: "100%", width: "100%", backgroundColor: 'white', padding: '10px', borderRadius: '8px' }} 
             />
           )}
-          <Text c="black" fw={700} size="xl" ta="center" mt="md">
+          <Text c="white" fw={700} size="xl" ta="center" mt="md">
             {currentText || 'Записаться'}
           </Text>
         </Box>
