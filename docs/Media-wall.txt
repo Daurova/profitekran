@@ -559,3 +559,121 @@
 
 ---
 *Копируй этот текст. Как будешь готова продолжить, просто напиши «Продолжаем с офлайн-скачивания» или «Продолжаем с контекста».*
+
+Вот **супер подробный контекст** проекта на текущий момент. Со всеми путями, архитектурными решениями и нюансами, которые мы прошли. Сохрани его в файл `PROJECT_CONTEXT_FULL.md` в корне проекта.
+
+---
+
+# 📦 СУПЕР ПОДРОБНЫЙ КОНТЕКСТ ПРОЕКТА: «ВДОХНОВЕНИЕ» (TV PWA + API + Admin)
+
+## 🏗️ 1. ИНФРАСТРУКТУРА И ДЕПЛОЙ
+*   **Сервер (VPS):** Reg.ru (Ubuntu 24.04), IP `5.63.155.125`. Часовой пояс: **Europe/Moscow** (через `TZ` в `docker-compose.prod.yml`).
+*   **Домен:** `profitekran.online`. HTTPS (Certbot + Let's Encrypt).
+*   **Docker-контейнеры:** `profitekran-postgres-1`, `profitekran-api-1`, `profitekran-nginx-1`.
+*   **CI/CD:** `.github/workflows/deploy.yml`.
+    *   **Триггер:** Пуш в `main`.
+    *   **Деплой:** 
+        *   `git reset --hard origin/main` (чтобы избежать конфликтов).
+        *   **Сборка API:** `docker rmi profitekran-api:latest || true` (удаляем старый образ), затем `docker compose ... build --no-cache api`.
+        *   **Пересоздание Nginx:** `stop nginx`, `rm -f nginx`, `up -d --force-recreate`.
+        *   **Секреты:** Передаются через `envs` в SSH-скрипт (S3, JWT, SMS_API_KEY).
+    *   **Важно:** Место на сервере часто заканчивается (ENOSPC). Перед деплоем нужно чистить `docker system prune -a -f --volumes` и удалять `node_modules` на хосте.
+*   **SMS-шлюз:** **SMS Pilot**. Ключ `SMS_API_KEY` хранится в GitHub Secrets и передается в контейнер API через `docker-compose.prod.yml` (блок `environment`).
+
+## 💻 2. ТЕХНОЛОГИЧЕСКИЙ СТЕК
+*   **Монорепозиторий:** `content`.
+    *   `apps/tv-pwa` (React, Vite, Mantine, FSD, PWA, IndexedDB).
+    *   `apps/admin` (React, Vite, Mantine, React Query, FSD).
+    *   `services/api` (Fastify, TypeScript, Prisma 7, PostgreSQL).
+*   **Файлы конфигурации:**
+    *   `content/docker-compose.prod.yml` — сборка контейнеров.
+    *   `content/nginx.conf` — конфиг Nginx.
+    *   `content/services/api/Dockerfile` — добавлен `tzdata` (для часового пояса).
+
+## 🗄️ 3. БАЗА ДАННЫХ (Prisma)
+Файл: **`content/services/api/prisma/schema.prisma`**.
+*   **`Tenant`:** `id`, `name`, `subscriptionEnd`, `isActive`, **`playlistVersion`** (Int, default 1).
+*   **`User`:** `id`, `phone`, `role`, `otpCode`, `otpExpiresAt`, `tenantId`.
+*   **`Screen`:** `id`, `name`, `deviceId`, `isActive`, `tenantId`, `wallId` (связь), `wallRole` (Enum: `INFO`, `VIDEO_FULL` и т.д.).
+*   **`Content`:** `id`, `type` (BASE, ANCHOR, PROMO, OFFER, SERVICE), `url`, `durationSec`, `orientation`, `actionUrl`, `dayparts`, `tenantId`.
+*   **`VideoWall`:** `id`, `name`, `layoutType` (Enum: TWO_HORIZONTAL, TWO_VERTICAL, THREE_HORIZONTAL, THREE_VERTICAL), `tenantId`.
+*   **`VideoWallItem`:** `id`, `wallId`, `tenantId`, `type`, `url`, `durationSec`, `orientation`, `qrUrl`, `infoText`, `dayparts`.
+
+## 🏗️ 4. БЭКЕНД (API)
+Файлы в **`content/services/api/src/`**:
+*   **Роуты:**
+    *   **`infrastructure/http/auth.route.ts`:** 
+        *   `/auth/send-code` (SMS OTP через SMS Pilot).
+        *   `/auth/verify-code` (устанавливает HttpOnly куку).
+        *   `/auth/me`, `/auth/logout`.
+        *   `/tenant/name` (смена названия компании).
+        *   **`POST /tenant/increment-version`** (кнопка «Обновить контент на ТВ»).
+    *   **`infrastructure/http/playlist.route.ts`:** 
+        *   `GET /playlist?deviceId=...` — **Главная магия:** 
+            *   Для одиночных экранов: генерирует плейлист + возвращает `playlistVersion`.
+            *   Для стены: генерирует **расписание (schedule)** с таймкодами (с учетом Dayparts) + возвращает `playlistVersion`.
+        *   `POST /upload`, `POST /add-video`, `GET /videos`, `DELETE /videos/:id`, `POST /screens`, `GET /screens`, `DELETE /screens/:id`.
+    *   **`infrastructure/http/wall.route.ts`:**
+        *   `POST /walls/verify-screen` (проверка кода).
+        *   `POST /walls` (создание каркаса стены).
+        *   `POST /walls/:id/content` (сохранение контента + **`increment` версии**).
+        *   `GET /walls` (список стен).
+        *   `GET /walls/:id/content` (загрузка сохраненного контента).
+*   **Middlewares:** `infrastructure/http/middlewares/authPreHandler.ts`.
+*   **Репозитории:** `infrastructure/repositories/PrismaContentRepository.ts`.
+*   **S3:** `infrastructure/s3/S3Service.ts`.
+*   **SMS:** `infrastructure/sms/SmsService.ts` (интеграция с SMS Pilot).
+
+## 🖥️ 5. АДМИНКА (Vite)
+Файлы в **`content/apps/admin/src/`**:
+*   **Роутинг:** `App.tsx`. Роуты: `/login`, `/` (AdminPage), `/wall` (список стен), `/wall/:id` (редактирование стены).
+*   **Страницы:**
+    *   `screens/auth/ui/AuthPage.tsx` — вход (телефон -> код -> онбординг).
+    *   `screens/admin/ui/AdminPage.tsx` — сборка виджетов (шапка с кнопкой «Выйти», «Обновить контент на ТВ», список экранов, загрузка видео, список видео).
+    *   `screens/video-wall/ui/VideoWallPage.tsx` — список стен и создание каркаса.
+    *   `screens/video-wall/ui/VideoWallEditPage.tsx` — наполнение стены (загружает сохраненный контент через `fetchWallContent`).
+*   **Виджеты:**
+    *   `widgets/video-wall-preview/ui/VideoWallPreview.tsx` — интерактивная схема.
+    *   `widgets/screen-list/ui/ScreenList.tsx` — таблица одиночных экранов.
+    *   `widgets/video-list/ui/VideoList.tsx` — таблица видео.
+*   **Фичи:**
+    *   `features/bind-screen/ui/BindScreenForm.tsx` — привязка одиночного экрана.
+    *   `features/upload-video/ui/UploadButton.tsx` + `model/useUploadForm.ts` + `model/useUpload.ts`.
+    *   `features/video-wall/ui/BaseWallContent.tsx` — загрузка базовых видео и настройка Инфо-экрана.
+    *   `features/video-wall/ui/PromoWallContent.tsx` — загрузка рекламных видео.
+    *   `features/video-wall/ui/model/useSaveWallContent.ts` — сохранение контента стены (загрузка в S3 + API).
+*   **API-клиент:** `shared/api/client.ts` (включая `forceUpdatePlaylist`, `fetchWallContent`, `saveWallContent`).
+
+## 📺 6. ТЕЛЕВИЗОР (PWA)
+Файлы в **`content/apps/tv-pwa/src/`**:
+*   **`pages/home/HomePage.tsx`:**
+    *   Если `isWall && wallRole === 'INFO'` -> `<InfoScreen schedule={schedule} />`.
+    *   Если `isWall && schedule.length > 0` -> `<Player schedule={schedule} />`.
+    *   Иначе -> `<Player videos={videos} />`.
+*   **`pages/home/model/usePlaylist.ts`:** 
+    *   Сохраняет `schedule` или `videos`, а также `playlistVersion` (в `localStorage`).
+    *   Слушает сообщения от Service Worker (`PLAYLIST_UPDATED`).
+    *   При новой версии — сбрасывает Service Worker и перезагружается.
+*   **`widgets/info-screen/ui/InfoScreen.tsx`:** Принимает `schedule`, показывает часы и QR-код по таймкоду. Проверяет версию при смене слота.
+*   **`widgets/player/Player.tsx`:** Принимает `videos` или `schedule`. Есть заглушка «Ожидание эфира».
+*   **`widgets/player/lib/useVideoPlayer.ts`:** 
+    *   Для стены: принудительно перематывает видео по расписанию.
+    *   Для одиночного: в `handleEnded` проверяет `playlistVersion`. Если версия изменилась — сбрасывает Service Worker и перезагружается.
+*   **`sw.ts` (Service Worker):** 
+    *   Кэширует видео (CacheFirst).
+    *   Для `/playlist` использует **Stale-While-Revalidate**.
+    *   **`cacheDidUpdate`**: при обновлении кэша отправляет сообщение `PLAYLIST_UPDATED` на приставку.
+
+## ⚠️ 7. ВАЖНЫЕ НЮАНСЫ (ЧТОБЫ НЕ НАСТУПИТЬ НА ГРАБЛИ)
+1.  **Часовой пояс:** Сервер и приставка должны работать в MSK (`TZ: "Europe/Moscow"`).
+2.  **Место на диске:** Перед деплоем всегда проверяй `df -h`. Если места меньше 1 ГБ — сборка упадет.
+3.  **Prisma Client:** Если TypeScript ругается, что нет `PrismaClient`, выполни `npx prisma generate` в папке `services/api` на сервере.
+4.  **Кэш PWA:** После обновления кода на сервере, на телевизоре нужно один раз очистить Service Worker (Application -> Service Workers -> Unregister) и Storage (Clear site data). Дальше автообновление работает само.
+5.  **SMS API:** Ключ `SMS_API_KEY` хранится в GitHub Secrets и передается в `docker-compose.prod.yml` (в `environment` сервиса `api`). Без этого кода СМС не отправляются.
+
+## ⏭️ 8. СЛЕДУЮЩИЕ ШАГИ
+1.  **Офлайн-скачивание:** Приставка должна скачивать все видео из расписания в IndexedDB (без кнопки, в фоне).
+2.  **Биллинг:** Проверка `subscriptionEnd` перед показом.
+
+---
+*Копируй этот текст. Как будешь готова продолжить, просто напиши «Продолжаем с офлайн-скачивания» или «Продолжаем с контекста».*

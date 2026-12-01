@@ -11,6 +11,11 @@ export function buildApp(): FastifyInstance {
     logger: true,
   });
 
+   app.setErrorHandler((error: any, request, reply) => {
+    app.log.error('🔥 ГЛОБАЛЬНАЯ ОШИБКА API:', error);
+    reply.status(500).send({ error: 'Внутренняя ошибка сервера' });
+  });
+
   app.register(cookie);
   
   app.register(cors, {
