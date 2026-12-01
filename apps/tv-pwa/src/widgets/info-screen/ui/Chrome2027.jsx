@@ -1,6 +1,6 @@
 import { Box, Image } from '@mantine/core';
 
-export const ChromeSnowflakes = () => {
+export const Chrome2027 = () => {
   return (
     <Box
       style={{
