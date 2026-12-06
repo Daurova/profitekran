@@ -1,0 +1,102 @@
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+
+  /* Кремовое стекло — тот же тон, что у карточек, чуть плотнее для читаемости над контентом */
+  background: rgba(255, 253, 245, 0.35);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  /* Золотая кромка — та же, что в таблице и карточках */
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  box-shadow: 0 4px 16px rgba(160, 150, 120, 0.12);
+}
+
+.inner {
+  max-width: 1152px;
+  margin: 0 auto;
+  height: 72px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: #1a1c1e; /* тёмный текст логотипа — как label в Benefits */
+  white-space: nowrap;
+}
+
+/* Линии сетки логотипа наследуют currentColor — станут тёмными сами */
+.logo svg {
+  color: #26292e;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+/* Кнопка — та же «пилюля», что в калькуляторе, в спокойном состоянии прозрачная */
+.cta {
+  padding: 10px 20px;
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #8a6d1a;
+  text-decoration: none;
+  white-space: nowrap;
+
+  background: rgba(212, 175, 55, 0.1);
+  border: 1px solid rgba(212, 175, 55, 0.35);
+
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.cta:hover {
+  background: #a67f1e;
+  border-color: #a67f1e;
+  color: #fffdf5;
+  box-shadow: 0 2px 12px rgba(166, 127, 30, 0.3);
+}
+
+.cta:active {
+  background: #8a6d1a;
+  border-color: #8a6d1a;
+}
+
+@media (max-width: 640px) {
+  .inner {
+    height: 64px;
+    padding: 0 16px;
+  }
+
+  .cta {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+}
+
+.title {
+  margin: 0 0 20px;
+  font-size: clamp(38px, 4.5vw, 60px);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #26292e;
+  /* Ключевое: акцент-спан теперь inline, не forcing перенос */
+  text-wrap: balance; /* строки ломаются равномерно, без «висячих» слов */
+}
+
+.accent {
+  display: inline; /* было block в ранней версии — если у тебя block, это и ломало строки */
+  color: #a67f1e;
+}

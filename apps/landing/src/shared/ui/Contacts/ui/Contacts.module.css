@@ -1,0 +1,126 @@
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --- Кнопки --- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 14px 28px;
+  border-radius: 100px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btnIcon {
+  display: none; /* иконки скрыты по умолчанию — появляются только в sm */
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.btnIcon svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* --- Размер md: секция заказа --- */
+.sm .btn {
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  gap: 6px;
+}
+
+/* --- Размер sm: адаптив --- */
+/* Планшет и меньше — ещё компактнее */
+@media (max-width: 900px) {
+  .sm .btn {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+/* Мобильный — только иконки */
+@media (max-width: 560px) {
+  .sm .btn {
+    padding: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+  }
+
+  .sm .btnText {
+    display: none; /* текст убирается, остаётся иконка */
+  }
+
+  .sm .btnIcon {
+    display: block;
+  }
+}
+
+/* --- Стили кнопок (общие) --- */
+.btnPrimary {
+  background: #a67f1e;
+  color: #fffdf5;
+  box-shadow: 0 4px 12px rgba(166, 127, 30, 0.25);
+}
+
+.btnPrimary:hover {
+  background: #8a6d1a;
+}
+
+.btnSecondary {
+  background: transparent;
+  border: 1.5px solid rgba(212, 175, 55, 0.45);
+  color: #8a6d1a;
+}
+
+.btnSecondary:hover {
+  border-color: #a67f1e;
+  background: rgba(212, 175, 55, 0.08);
+}
+
+/* Контурные кнопки sm тоньше — иначе на 13px тексте рамка выглядит грубо */
+.sm .btnSecondary {
+  border-width: 1px;
+}
+
+/* --- compact (футер) --- */
+.compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #6b7078;
+  white-space: nowrap;
+}
+
+.compactItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.compact a {
+  color: #8a6d1a;
+  text-decoration: none;
+}
+
+.compact a:hover {
+  color: #a67f1e;
+}

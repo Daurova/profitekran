@@ -1,0 +1,167 @@
+.inner {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.title {
+  margin: 0;
+  font-size: 26px;      /* было 22 — заголовок блока должен конкурировать с Benefits */
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #1a1c1e;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pill {
+  padding: 12px 22px;   /* крупнее тап-зона: было 10/18 */
+  border: 1.5px solid rgba(212, 175, 55, 0.45); /* рамка заметнее */
+  border-radius: 100px;
+  background: transparent;
+  font-size: 15px;      /* было 14 */
+  font-weight: 600;
+  color: #4b4f56;       /* темнее серого #6b7078 — читается сразу */
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pill:hover {
+  border-color: #a67f1e;
+  color: #a67f1e;
+  background: rgba(212, 175, 55, 0.06);
+}
+
+.pillActive {
+  background: #a67f1e;
+  border-color: #a67f1e;
+  color: #fffdf5;
+  font-weight: 700;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.fieldLabel {
+  font-size: 14px;      /* было 13 — подписи полей не должны мельчить */
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #8a6d1a;
+}
+
+.counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  align-self: flex-start;
+}
+
+.counter button {
+  width: 48px;          /* было 40 — палец не промахнётся */
+  height: 48px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(212, 175, 55, 0.45);
+  background: transparent;
+  font-size: 22px;      /* было 18 */
+  font-weight: 700;
+  color: #a67f1e;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.counter button:hover {
+  background: rgba(212, 175, 55, 0.1);
+}
+
+.countValue {
+  min-width: 48px;
+  text-align: center;
+  font-size: 28px;      /* было 20 — это ключевая цифра выбора */
+  font-weight: 800;
+  color: #26292e;
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  font-size: 14px;      /* было 13 */
+  color: #6b7078;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 20px;      /* было 14 */
+  line-height: 1.45;
+  color: #26292e;
+  cursor: pointer;
+}
+
+.checkbox input {
+  width: 20px;          /* чекбокс крупнее стандартного — заметная опция */
+  height: 20px;
+  accent-color: #a67f1e;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.breakdown {
+  border-top: 2px solid rgba(212, 175, 55, 0.35); /* смета отделяется жирнее */
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;      /* было 8 — строки «дышат» */
+  font-size: 20px;      /* было 15 — смета читается без напряжения */
+}
+
+.rowLabel {
+  color: #4b4f56;
+}
+
+.rowValue {
+  font-weight: 700;
+  color: #26292e;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.totalRow {
+  margin-top: 8px;
+  padding-top: 18px;
+  border-top: 2px solid rgba(212, 175, 55, 0.35);
+}
+
+.totalValue {
+  font-size: 36px;      /* было 28 — итог должен быть самым крупным числом блока */
+  font-weight: 800;
+  color: #a67f1e;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+/* Мобильный: итог не ломается, смета остаётся компактной */
+@media (max-width: 480px) {
+  .totalValue {
+    font-size: 30px;
+  }
+
+  .pill {
+    padding: 11px 18px;
+  }
+}

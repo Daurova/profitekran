@@ -1,135 +1,42 @@
-.wrap {
-  max-width: 860px;
-  margin: 0 auto;
-  background: #fffdf5;
-  border-radius: 20px;
+.card {
+  position: relative;
+  border-radius: 16px;
+  padding: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+
+  /* Ровный сливочный, без градиентов */
+  background: #faf7f0;
+
   box-shadow:
-    0 4px 12px rgba(160, 150, 120, 0.08),
-    0 0 0 1px rgba(212, 175, 55, 0.12);
-  overflow: hidden;
+    0 2px 6px rgba(160, 150, 120, 0.08),
+    0 12px 32px rgba(160, 150, 120, 0.12);
+
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Одна сетка на всю таблицу: колонки заданы один раз и держатся жёстко */
-.wrap,
-.head,
-.row {
-  display: grid;
-  grid-template-columns: 1fr 1.4fr 1.8fr;
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 4px 10px rgba(160, 150, 120, 0.1),
+    0 20px 44px rgba(160, 150, 120, 0.16);
 }
 
-/* Шапка */
-.head {
-  background: rgba(212, 175, 55, 0.06);
-  border-bottom: 2px solid rgba(212, 175, 55, 0.25);
+.plain {
+  /* Чуть холоднее и тише базовой карточки */
+  background: #f7f6f1;
 }
 
-.headCell {
-  padding: 16px 24px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: #a67f1e;
-  text-align: left;
-  white-space: nowrap;
+.accent {
+  /* Тёплый сливочный, чуть насыщеннее */
+  background: #fbf6ea;
+  border-color: rgba(212, 175, 55, 0.3);
 }
 
-.headCellAccent {
-  color: #8a6d1a; /* «Наше решение» чуть темнее — это колонка-победитель */
-}
-
-/* Строка */
-.row {
-  padding: 4px 0;
-  border-bottom: 1px solid rgba(160, 150, 120, 0.12);
-}
-
-.row:last-child {
-  border-bottom: none;
-}
-
-/* Ячейки: одинаковый отступ, всё выровнено по левому краю — всегда */
-.param,
-.market,
-.ours {
-  padding: 18px 24px;
-  align-self: center;
-  font-size: 15px;
-  line-height: 1.45;
-  text-align: left;
-}
-
-.param {
-  font-weight: 700;
-  color: #1a1c1e;
-}
-
-.market {
-  color: #6b7078;
-}
-
-.ours {
-  font-weight: 600;
-  color: #1a1c1e;
-}
-
-/* Строка с ценой */
-.highlightRow {
-  background: rgba(212, 175, 55, 0.08);
-}
-
-.highlightRow .ours {
-  color: #a67f1e;
-  font-weight: 800;
-}
-
-/* Мобильная версия: каждая строка — карточка с подписями */
-@media (max-width: 640px) {
-  .wrap {
-    background: transparent;
-    box-shadow: none;
-    border-radius: 0;
-  }
-
-  .head {
-    display: none;
-  }
-
-  .row {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-    background: #fffdf5;
-    border-radius: 16px;
-    padding: 16px 20px;
-    margin-bottom: 12px;
-    border: none;
-    box-shadow:
-      0 2px 8px rgba(160, 150, 120, 0.08),
-      0 0 0 1px rgba(212, 175, 55, 0.1);
-  }
-
-  .param,
-  .market,
-  .ours {
-    padding: 0;
-  }
-
-  .param {
-    font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #a67f1e;
-  }
-
-  /* Подписи над значениями */
-  .market::before,
-  .ours::before {
-    content: attr(data-label);
-    display: block;
-    font-size: 12px;
-    font-weight: 600;
-    color: #9aa0a8;
-    margin-bottom: 2px;
-  }
+.accent .goldLine {
+  height: 2px;
+  width: 56px;
+  margin-top: 28px;
+  border-radius: 2px;
+  background: #dcc584;
+  box-shadow: 0 1px 3px rgba(138, 106, 30, 0.2);
 }

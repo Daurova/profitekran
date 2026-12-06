@@ -1,0 +1,143 @@
+.footer {
+  /* Убираем absolute/top/left — футер должен быть в потоке и стоять в конце */
+  position: relative;
+  width: 100%;
+  z-index: 50;
+
+  /* Кремовое стекло — тот же тон, что у карточек, чуть плотнее для читаемости над контентом */
+  background: rgba(255, 253, 245, 0.35);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  /* Золотая кромка — та же, что в таблице и карточках */
+  border-bottom: 1px solid rgba(212, 175, 55, 0.25);
+  box-shadow: 0 4px 16px rgba(160, 150, 120, 0.12);
+
+  /* Отступы: сверху — чтобы не прилипал к последней секции, снизу — воздух */
+  padding: 64px 24px 40px;
+}
+
+.inner {
+  max-width: 1152px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.top {
+  display: grid;
+  /* 3 колонки: бренд — широкий, навигация и контакты — по контенту */
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 40px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+/* Логотип на светлом фоне: тёмная типографика (в отличие от тёмного футера) */
+.brand :global(*) {
+  color: #1a1c1e;
+}
+
+/* Слогану — золото */
+.brand :global([class*="slogan"]) {
+  color: #d4af37;
+}
+
+.about {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #6b7078; /* чуть темнее, чем в тёмном футере, чтобы читалось на креме */
+  max-width: 280px;
+}
+
+.navTitle {
+  margin: 0 0 14px;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #d4af37;
+}
+
+.navList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.navLink {
+  font-size: 15px;
+  color: #4b4f56;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.navLink:hover {
+  color: #a67f1e; /* тёплый оттенок при наведении */
+}
+
+.contactsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* Контакты в футере — compact, текст через точку. Цвета под крем-фон */
+.contactsBlock :global(a) {
+  color: #4b4f56;
+}
+
+.contactsBlock :global(a:hover) {
+  color: #a67f1e;
+}
+
+/* Нижняя строка */
+.bottom {
+  border-top: 1px solid rgba(212, 175, 55, 0.15); /* тонкая золотая линия */
+  padding-top: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #6b7078;
+}
+
+.politics {
+  color: #6b7078;
+  text-decoration: none;
+}
+
+.politics:hover {
+  color: #a67f1e;
+}
+
+/* --- Адаптив --- */
+@media (max-width: 768px) {
+  .footer {
+    padding: 48px 16px 32px;
+  }
+
+  .top {
+    grid-template-columns: 1fr; /* всё в столбик */
+    gap: 32px;
+  }
+
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+}
