@@ -1,0 +1,135 @@
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  background: #fffdf5;
+  border-radius: 20px;
+  box-shadow:
+    0 4px 12px rgba(160, 150, 120, 0.08),
+    0 0 0 1px rgba(212, 175, 55, 0.12);
+  overflow: hidden;
+}
+
+/* Одна сетка на всю таблицу: колонки заданы один раз и держатся жёстко */
+.wrap,
+.head,
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr 1.8fr;
+}
+
+/* Шапка */
+.head {
+  background: rgba(212, 175, 55, 0.06);
+  border-bottom: 2px solid rgba(212, 175, 55, 0.25);
+}
+
+.headCell {
+  padding: 16px 24px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #a67f1e;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.headCellAccent {
+  color: #8a6d1a; /* «Наше решение» чуть темнее — это колонка-победитель */
+}
+
+/* Строка */
+.row {
+  padding: 4px 0;
+  border-bottom: 1px solid rgba(160, 150, 120, 0.12);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+/* Ячейки: одинаковый отступ, всё выровнено по левому краю — всегда */
+.param,
+.market,
+.ours {
+  padding: 18px 24px;
+  align-self: center;
+  font-size: 15px;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.param {
+  font-weight: 700;
+  color: #1a1c1e;
+}
+
+.market {
+  color: #6b7078;
+}
+
+.ours {
+  font-weight: 600;
+  color: #1a1c1e;
+}
+
+/* Строка с ценой */
+.highlightRow {
+  background: rgba(212, 175, 55, 0.08);
+}
+
+.highlightRow .ours {
+  color: #a67f1e;
+  font-weight: 800;
+}
+
+/* Мобильная версия: каждая строка — карточка с подписями */
+@media (max-width: 640px) {
+  .wrap {
+    background: transparent;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .head {
+    display: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    background: #fffdf5;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+    border: none;
+    box-shadow:
+      0 2px 8px rgba(160, 150, 120, 0.08),
+      0 0 0 1px rgba(212, 175, 55, 0.1);
+  }
+
+  .param,
+  .market,
+  .ours {
+    padding: 0;
+  }
+
+  .param {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #a67f1e;
+  }
+
+  /* Подписи над значениями */
+  .market::before,
+  .ours::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: #9aa0a8;
+    margin-bottom: 2px;
+  }
+}
