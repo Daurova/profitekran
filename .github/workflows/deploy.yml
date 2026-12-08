@@ -68,6 +68,11 @@ jobs:
             npm install
             npm run build
             
+            # 4.1. Собираем ЛЕНДИНГ прямо на сервере
+            cd ../landing
+            npm install
+            npm run build
+            
             # 5. ПЕРЕСОБИРАЕМ ОБРАЗ API (без кэша, чтобы код точно обновился)
             cd ../..
             # Удаляем старый образ API, чтобы Docker точно собрал новый
