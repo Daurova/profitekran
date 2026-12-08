@@ -77,7 +77,10 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
             cd /var/www/profitekran
+            docker system prune -a -f || true
             
+            # 1. Создаем .env
+            # ... дальше по тексту
             # 1. Создаем .env
             cat > .env << EOF
             SMS_API_KEY=${{ secrets.SMS_API_KEY }}
