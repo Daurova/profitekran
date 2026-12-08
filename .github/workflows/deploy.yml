@@ -68,7 +68,7 @@ jobs:
           source: "tv-pwa-dist.tar.gz,admin-dist.tar.gz,landing-dist.tar.gz"
           target: "/var/www/profitekran/"
 
-      # --- ДЕПЛОЙ И ЗАПУСК НА СЕРВЕРЕ ---
+           # --- ДЕПЛОЙ И ЗАПУСК НА СЕРВЕРЕ ---
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -108,16 +108,18 @@ jobs:
             rm tv-pwa-dist.tar.gz admin-dist.tar.gz landing-dist.tar.gz
             
             # 4. ПЕРЕСОБИРАЕМ ОБРАЗ API (без кэша)
-            cd ../..
+            # Возвращаемся в корень проекта, где лежит docker-compose.prod.yml
+            cd /var/www/profitekran
+            
             docker rmi profitekran-api:latest || true
-            docker compose -f docker-compose.prod.yml build --no-cache api
+            docker compose -f /var/www/profitekran/docker-compose.prod.yml build --no-cache api
             
             # 5. УДАЛЯЕМ СТАРЫЙ КОНТЕЙНЕР NGINX
-            docker compose -f docker-compose.prod.yml stop nginx || true
-            docker compose -f docker-compose.prod.yml rm -f nginx || true
+            docker compose -f /var/www/profitekran/docker-compose.prod.yml stop nginx || true
+            docker compose -f /var/www/profitekran/docker-compose.prod.yml rm -f nginx || true
             
             # 6. ЗАПУСКАЕМ КОНТЕЙНЕРЫ
-            docker compose -f docker-compose.prod.yml up -d --force-recreate
+            docker compose -f /var/www/profitekran/docker-compose.prod.yml up -d --force-recreate
             
             # 7. Перечитываем конфиг Nginx
             docker exec profitekran-nginx-1 nginx -s reload
@@ -125,4 +127,4 @@ jobs:
             # 8. Ждем API и применяем миграции
             echo "Waiting for API..."
             sleep 10
-            docker compose -f docker-compose.prod.yml exec -T api npx prisma migrate deploy
+            docker compose -f /var/www/profitekran/docker-compose.prod.yml exec -T api npx prisma migrate deploy
