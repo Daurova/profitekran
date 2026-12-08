@@ -20,7 +20,7 @@ const benefits = [
     accent: 'Загрузил → опубликовал → получил результат.',
     accentType: 'phrase', // фраза — стилизуем как .accentPhrase
     icon: 'phone-to-screen', // телефон + стрелка к экрану,
-    photo: '/inspiration-photo.jpg'
+    photo: `${import.meta.env.BASE_URL}inspiration-photo.jpg`
   },
   {
     id: 'f3',

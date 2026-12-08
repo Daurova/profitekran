@@ -20,7 +20,7 @@ export const Hero = () => {
 
         <div className={styles.media}>
           <img
-            src="/hero-photo.jpeg"
+            src={`${import.meta.env.BASE_URL}hero-photo.jpeg`}
             alt="Медиастена премиум-класса: атмосфера, детали, прибыль"
             className={styles.photo}
             loading="eager"

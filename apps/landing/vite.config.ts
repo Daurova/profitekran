@@ -4,6 +4,7 @@ import path from "node:path";
 
 export default defineConfig({
   plugins: [react()],
+  base: '/landing/',
   resolve: {
     alias: {
       "@app": path.resolve(__dirname, "src/app"),
