@@ -1,12 +1,12 @@
-import { CONTACTS } from "@shared/config/contacts";
-import { LangSwitcher } from "@features/lang-switcher/ui/LangSwitcher";
-import { useTranslation } from "react-i18next";
+// import { CONTACTS } from "@shared/config/contacts";
+// import { LangSwitcher } from "@features/lang-switcher/ui/LangSwitcher";
+// import { useTranslation } from "react-i18next";
 import styles from "./Header.module.css";
 import { Logo } from "@shared/ui/Logo/Logo";
 import { Contacts } from "@shared/ui/Contacts/ui/Contacts";
 
 export function Header() {
-  const { t } = useTranslation();
+  // const { t } = useTranslation();
 
   return (
     <header className={styles.header}>

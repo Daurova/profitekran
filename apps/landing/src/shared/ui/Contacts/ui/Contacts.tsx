@@ -1,6 +1,5 @@
 import styles from "./Contacts.module.css";
 import {
-  CONTACTS,
   getPhoneHref,
   getTelegramHref,
   getMaxHref,

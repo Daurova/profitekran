@@ -39,6 +39,7 @@ services:
       - ./apps/tv-pwa/dist:/usr/share/nginx/html
       - ./apps/tv-pwa/dist/videos-light:/usr/share/nginx/html/videos-light:ro
       - ./apps/admin/dist:/usr/share/nginx/html/admin
+      - ./apps/landing/dist:/usr/share/nginx/html/landing:ro   # ← НОВАЯ СТРОКА
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - /etc/letsencrypt:/etc/letsencrypt:ro
       - /var/www/certbot:/var/www/certbot:ro
