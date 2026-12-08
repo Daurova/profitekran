@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
 
-      # --- СБОРКА И ТЕСТЫ БЭКЕНДА (на GitHub) ---
+      # --- СБОРКА БЭКЕНДА (для тестов) ---
       - name: Install API dependencies
         run: cd services/api && npm install
 
@@ -29,7 +29,46 @@ jobs:
       - name: Run Tests
         run: cd services/api && npm test
 
-      # --- ДЕПЛОЙ И СБОРКА НА СЕРВЕРЕ ---
+      # --- СБОРКА ФРОНТЕНДА НА GITHUB ---
+      - name: Build TV PWA
+        run: |
+          cd apps/tv-pwa
+          npm install
+          npm run build
+          if [ ! -d "dist/videos-light" ]; then
+            mkdir -p dist/videos-light
+            cp -r public/videos-light/* dist/videos-light/ 2>/dev/null || true
+          fi
+
+      - name: Build Admin
+        run: |
+          cd apps/admin
+          npm install
+          npm run build
+
+      - name: Build Landing
+        run: |
+          cd apps/landing
+          npm install
+          npm run build
+
+      - name: Archive Frontend builds
+        run: |
+          tar -czf tv-pwa-dist.tar.gz -C apps/tv-pwa/dist .
+          tar -czf admin-dist.tar.gz -C apps/admin/dist .
+          tar -czf landing-dist.tar.gz -C apps/landing/dist .
+
+      # --- КОПИРОВАНИЕ АРХИВОВ НА СЕРВЕР ---
+      - name: Copy Artifacts to Server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SERVER_IP }}
+          username: root
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "tv-pwa-dist.tar.gz,admin-dist.tar.gz,landing-dist.tar.gz"
+          target: "/var/www/profitekran/"
+
+      # --- ДЕПЛОЙ И ЗАПУСК НА СЕРВЕРЕ ---
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -54,44 +93,36 @@ jobs:
             git fetch --all
             git reset --hard origin/main
             
-            # 3. Пересобираем PWA (телевизор)
-            cd apps/tv-pwa
-            npm install
-            npm run build
-            if [ ! -d "dist/videos-light" ]; then
-              mkdir -p dist/videos-light
-              cp -r public/videos-light/* dist/videos-light/ 2>/dev/null || true
-            fi
+            # 3. РАСПАКОВЫВАЕМ ГОТОВЫЕ ФАЙЛЫ (они уже собраны в GitHub)
+            rm -rf apps/tv-pwa/dist apps/admin/dist apps/landing/dist
             
-            # 4. Собираем АДМИНКУ прямо на сервере
-            cd ../admin
-            npm install
-            npm run build
+            mkdir -p apps/tv-pwa/dist
+            mkdir -p apps/admin/dist
+            mkdir -p apps/landing/dist
             
-            # 4.1. Собираем ЛЕНДИНГ прямо на сервере
-            cd ../landing
-            npm install
-            npm run build
+            tar -xzf tv-pwa-dist.tar.gz -C apps/tv-pwa/dist/
+            tar -xzf admin-dist.tar.gz -C apps/admin/dist/
+            tar -xzf landing-dist.tar.gz -C apps/landing/dist/
             
-            # 5. ПЕРЕСОБИРАЕМ ОБРАЗ API (без кэша, чтобы код точно обновился)
+            # Удаляем архивы, чтобы не занимали место
+            rm tv-pwa-dist.tar.gz admin-dist.tar.gz landing-dist.tar.gz
+            
+            # 4. ПЕРЕСОБИРАЕМ ОБРАЗ API (без кэша)
             cd ../..
-            # Удаляем старый образ API, чтобы Docker точно собрал новый
             docker rmi profitekran-api:latest || true
-
-            # Собираем новый образ
             docker compose -f docker-compose.prod.yml build --no-cache api
             
-            # 6. УДАЛЯЕМ СТАРЫЙ КОНТЕЙНЕР NGINX (чтобы volume применились)
+            # 5. УДАЛЯЕМ СТАРЫЙ КОНТЕЙНЕР NGINX
             docker compose -f docker-compose.prod.yml stop nginx || true
             docker compose -f docker-compose.prod.yml rm -f nginx || true
             
-            # 7. ЗАПУСКАЕМ КОНТЕЙНЕРЫ
+            # 6. ЗАПУСКАЕМ КОНТЕЙНЕРЫ
             docker compose -f docker-compose.prod.yml up -d --force-recreate
             
-            # 8. Перечитываем конфиг Nginx
+            # 7. Перечитываем конфиг Nginx
             docker exec profitekran-nginx-1 nginx -s reload
             
-            # 9. Ждем API и применяем миграции
+            # 8. Ждем API и применяем миграции
             echo "Waiting for API..."
             sleep 10
             docker compose -f docker-compose.prod.yml exec -T api npx prisma migrate deploy
