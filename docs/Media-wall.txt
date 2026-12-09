@@ -677,3 +677,85 @@
 
 ---
 *Копируй этот текст. Как будешь готова продолжить, просто напиши «Продолжаем с офлайн-скачивания» или «Продолжаем с контекста».*
+
+Вот **максимально подробный контекст** проекта с учетом сегодняшнего эпопеи с лендингом и спасением сервера. Сохрани этот текст в файл `PROJECT_CONTEXT_FULL.md` в корне проекта (папка `content`).
+
+---
+
+# 📦 СУПЕР ПОДРОБНЫЙ КОНТЕКСТ ПРОЕКТА: «ВДОХНОВЕНИЕ» (TV PWA + API + Admin + Landing)
+
+## 🏗️ 1. ИНФРАСТРУКТУРА И ДЕПЛОЙ (ВЫЖИВАНИЕ НА 1 ГБ)
+*   **Сервер (VPS):** Reg.ru (Ubuntu 24.04), IP `5.63.155.125`. **ОЗУ: 1 ГБ, Диск: 8.6 ГБ.**
+*   **Домен:** `profitekran.online`. HTTPS (Certbot + Let's Encrypt).
+*   **Docker-контейнеры:** `profitekran-postgres-1`, `profitekran-api-1`, `profitekran-nginx-1`.
+*   **CI/CD (`.github/workflows/deploy.yml`):**
+    *   **Правило №1 (спасение сервера):** Фронтенд (PWA, Admin, Landing) собирается **НА GITHUB ACTIONS**, упаковывается в `.tar.gz` и по SSH копируется на сервер (`appleboy/scp-action`).
+    *   Сервер **НЕ собирает** фронтенд через `npm run build`. Он только распаковывает готовые архивы в `apps/*/dist/`.
+    *   Сервер собирает только Docker-образ API (`docker compose build --no-cache api`).
+*   **Очистка места (Критично!):** В начале SSH-скрипта добавлена команда `docker system prune -a -f || true` (без `--volumes`, чтобы не убить базу).
+*   **Часовой пояс:** `TZ: "Europe/Moscow"` в `docker-compose.prod.yml`.
+*   **SMS:** SMS Pilot (ключ `SMS_API_KEY`).
+
+## 💻 2. ТЕХНОЛОГИЧЕСКИЙ СТЕК И ПУТИ
+*   **Монорепозиторий:** `content`.
+    *   `apps/tv-pwa` (React, Vite, PWA, IndexedDB). Собирается в корень (`base: '/'`).
+    *   `apps/admin` (React, Vite, React Query). Собирается в корень.
+    *   `apps/landing` (React, Vite, i18next). **Собирается с `base: '/landing/'`**.
+    *   `services/api` (Fastify, Prisma, PostgreSQL).
+*   **`nginx.conf` (в корне `content`):**
+    *   `/` -> PWA (`/usr/share/nginx/html`).
+    *   `/admin/` -> Админка (`/usr/share/nginx/html/admin`).
+    *   `/landing/` -> Лендинг (`/usr/share/nginx/html/landing`).
+    *   `/api/` -> Прокси на `http://api:4000/`.
+*   **`docker-compose.prod.yml` (в корне `content`):**
+    *   Все сервисы в сети `default`.
+    *   Nginx монтирует папки `./apps/tv-pwa/dist`, `./apps/admin/dist`, `./apps/landing/dist` и `./nginx.conf`.
+
+## 🗄️ 3. БАЗА ДАННЫХ (Prisma)
+Файл: **`content/services/api/prisma/schema.prisma`**.
+*   **`Tenant`:** `id`, `name`, `subscriptionEnd`, `isActive`, `playlistVersion`.
+*   **`User`:** `id`, `phone`, `role`, `otpCode`, `otpExpiresAt`, `tenantId`.
+*   **`Screen`:** `id`, `name`, `deviceId`, `isActive`, `tenantId`, `wallId`, `wallRole` (`INFO`, `VIDEO_FULL` и т.д.).
+*   **`Content`:** `id`, `type`, `url`, `durationSec`, `orientation`, `actionUrl`, `dayparts`, `tenantId`.
+*   **`VideoWall`:** `id`, `name`, `layoutType` (`TWO_HORIZONTAL`, `THREE_VERTICAL` и т.д.), `tenantId`.
+*   **`VideoWallItem`:** `id`, `wallId`, `tenantId`, `type`, `url`, `durationSec`, `orientation`, `qrUrl`, `infoText`, `dayparts`.
+
+## 🏗️ 4. БЭКЕНД (API)
+Файлы в **`content/services/api/src/`**:
+*   **`auth.route.ts`:** Авторизация (SMS OTP), `/auth/me`, `/tenant/name`, `POST /tenant/increment-version`.
+*   **`playlist.route.ts`:** `GET /playlist?deviceId=...` (отдает плейлист или расписание для стены).
+*   **`wall.route.ts`:** `POST /walls/verify-screen`, `POST /walls`, `POST /walls/:id/content`, `GET /walls`, `GET /walls/:id/content`.
+*   **`GeneratePlaylistUseCase.ts`:** Генерирует таймкоды для Медиастены (`startTime`, `endTime`).
+*   **S3:** `infrastructure/s3/S3Service.ts` (хранение видео).
+*   **Middleware:** `authPreHandler.ts` (проверка JWT в куках).
+
+## 🖥️ 5. АДМИНКА (Vite)
+Файлы в **`content/apps/admin/src/`**:
+*   Роуты: `/login`, `/` (AdminPage), `/wall` (список стен), `/wall/:id` (редактирование).
+*   `AdminPage.tsx`: кнопка «Обновить контент на ТВ» (`forceUpdatePlaylist`).
+*   `features/video-wall/ui/BaseWallContent.tsx`: загрузка базовых видео и настройка Инфо-экрана.
+*   `features/video-wall/ui/PromoWallContent.tsx`: загрузка рекламы (с QR).
+*   `widgets/video-wall-preview/ui/VideoWallPreview.tsx`: интерактивная схема стены.
+
+## 📺 6. ТЕЛЕВИЗОР (PWA)
+Файлы в **`content/apps/tv-pwa/src/`**:
+*   `pages/home/HomePage.tsx`: рендерит `<InfoScreen />`, если роль `INFO`, иначе `<Player />`.
+*   `usePlaylist.ts`: кэширует плейлист и `playlistVersion` в IndexedDB / localStorage. Слушает `PLAYLIST_UPDATED`.
+*   `useVideoPlayer.ts`: синхронизация по таймкодам (перематывает, если отстало), watchdog, кэш.
+*   `InfoScreen.tsx`: часы, QR-код, текст (по расписанию).
+*   `sw.ts`: кэширует видео (`CacheFirst`), для `/playlist` — Stale-While-Revalidate.
+
+## 🖼️ 7. ЛЕНДИНГ (СПЕЦИФИКА)
+*   Живет по адресу `https://profitekran.online/landing/`.
+*   **Критично:** В `apps/landing/vite.config.ts` добавлено `base: '/landing/'`.
+*   Пути к картинкам в коде пишутся через `src={`${import.meta.env.BASE_URL}hero-photo.jpeg`}`.
+*   Картинки лежат в `apps/landing/public/`.
+
+## ⚠️ 8. ВАЖНЫЕ НЮАНСЫ (ЧТОБЫ НЕ НАСТУПИТЬ НА ГРАБЛИ)
+1.  **Место на диске (ENOSPC):** На сервере 8.6 ГБ. Если сборка падает с `ENOSPC`, значит место кончилось. Решение: `docker system prune -a -f`, `rm -rf apps/*/node_modules`, `rm -rf /root/.npm`.
+2.  **Регистр файлов (Windows vs Linux):** Если локально собирается, а на сервере нет (`Module not found`), проверь регистр. На Linux `Card.module.css` и `card.module.css` — разные файлы.
+3.  **Сброс Docker:** Если Docker сломался (`blob not found`), нужно остановить `docker.socket`, удалить `/var/lib/docker` и `/var/lib/containerd`, затем перезапустить (БД удалится, если нет бэкапа!).
+4.  **Сборка на сервере — ЗАПРЕЩЕНА.** Только через GitHub Actions и архивы.
+
+---
+*Копируй этот текст. Как будешь готова продолжить (смена маршрутов, офлайн-режим или биллинг), просто напиши.*

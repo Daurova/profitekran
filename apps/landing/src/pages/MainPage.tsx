@@ -1,4 +1,4 @@
-import { Calculator } from "@features/lang-switcher/ui/Calculator/Calculator";
+import { Calculator } from "@features/Calculator/Calculator";
 import { OrderSection } from "@features/Order-section/OrderSection";
 import { Benefits } from "@shared/ui/Benefits/Benefits";
 import { Footer } from "@widgets/Footer/ui/Footer";
@@ -14,15 +14,15 @@ export function MainPage() {
       <Header/>
       {/* hero */}
       <section className="section">
+        <div className="container" id = "benefits">
+          <Benefits/>
+        </div>
         <div className="continer" id = "hero">
-         <Hero></Hero>
+         <Hero/>
         </div>
         <div className="container" id = "stats">
           <Stats/>
-        </div>
-         <div className="container" id = "benefits">
-          <Benefits/>
-        </div>
+        </div> 
          <div className="container" id = "comparison">
           {/* <Comparison/> */}
         </div>
@@ -34,7 +34,7 @@ export function MainPage() {
         </div>
       </section>
       {/* остальные секции */}
-      <Footer></Footer>
+       <Footer/>
     </>
   );
 }

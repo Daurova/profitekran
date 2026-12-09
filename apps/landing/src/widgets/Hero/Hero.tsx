@@ -5,9 +5,9 @@ export const Hero = () => {
     <section className={styles.hero}>
       <div className={styles.inner}>
         <div className={styles.content}>
-          <p className={styles.overline}>Оформление медиастен под ключ</p>
+          <p className={styles.overline}>Оформление медиастен</p>
           <h1 className={styles.title}>
-            Премиальная медиастена:{" "}
+            Настраиваем премиальные медиастены:{" "}
             <span className={styles.accent}>прибыль с первого дня</span>
           </h1>
           {/* <p className={styles.subtitle}>

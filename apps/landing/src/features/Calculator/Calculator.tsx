@@ -4,7 +4,7 @@ import { Card } from "@shared/ui/Card";
 
 type WallType = "premium" | "tv";
 
-// Настройка цен — в одном месте, правится без влезания в разметку
+// Настройка цен - в одном месте, правится без влезания в разметку
 const PRICES: Record<WallType, { label: string; panels: { diagonal: number; price: number }[] }> = {
   premium: {
     label: "Премиум-видеостена",
@@ -27,8 +27,8 @@ const PRICES: Record<WallType, { label: string; panels: { diagonal: number; pric
   },
 };
 
-const PLAYER_PRICE = 8_000;    // приставка — одна на каждый ТВ
-const INSTALL_PER_TV = 2_500;  // установка
+const PLAYER_PRICE = 8_000;    // приставка - одна на каждый ТВ
+const INSTALL_PER_TV = 3_000;  // установка
 const SETUP_PER_TV = 10_000;   // настройка
 
 const fmt = (n: number) => n.toLocaleString("ru-RU");
@@ -103,14 +103,14 @@ export function Calculator() {
             <button type="button" onClick={() => setCount((c) => Math.min(8, c + 1))}>+</button>
           </div>
           {count <= 3 && type === "tv" && (
-            <span className={styles.hint}>Малый формат — до 3 экранов, самый быстрый запуск</span>
+            <span className={styles.hint}>Малый формат - до 3 экранов, самый быстрый запуск. Цены примерные, точные цены необходимо расчитывать индивидуально.</span>
           )}
         </div>
 
         {/* Свои ТВ */}
         <label className={styles.checkbox}>
           <input type="checkbox" checked={ownTVs} onChange={(e) => setOwnTVs(e.target.checked)} />
-          <span>У меня уже есть свои ТВ/видео панели — считаем только оборудование и работы</span>
+          <span>У меня уже есть свои ТВ/видео панели - считаем только оборудование и работы</span>
         </label>
 
         {/* Смета */}
@@ -119,7 +119,7 @@ export function Calculator() {
             <div key={row.id} className={styles.row}>
               <span className={styles.rowLabel}>{row.label}</span>
               <span className={styles.rowValue}>
-                {row.value === 0 ? "—" : `${fmt(row.value)} ₽`}
+                {row.value === 0 ? "-" : `${fmt(row.value)} ₽`}
               </span>
             </div>
           ))}
